@@ -1,0 +1,124 @@
+/**
+ * Builds the suburb GeoJSON used by the choropleth layer.
+ *
+ * Boundary polygons come from OpenStreetMap (bundled at build time in
+ * src/data/suburbBoundaries.json — regenerate with `npm run fetch-boundaries`).
+ * Any suburb without an OSM polygon falls back to a ~2 km circle around
+ * its centroid (Turf).
+ */
+
+import * as turf from '@turf/turf'
+import type { Suburb, SuburbComputed, MapMetric } from '../types'
+import { FALLBACK_CIRCLE_KM } from '../config/display'
+import { ACTIVITIES, SUBURB_ACTIVITIES, type ActivityId } from '../data/activities'
+import boundariesJson from '../data/suburbBoundaries.json'
+
+interface BoundaryFeature {
+  type: 'Feature'
+  properties: { id: string; osmName?: string }
+  geometry: GeoJSON.MultiPolygon | GeoJSON.Polygon
+}
+interface BoundaryCollection {
+  type: 'FeatureCollection'
+  features: BoundaryFeature[]
+}
+
+const BOUNDARIES = boundariesJson as BoundaryCollection
+
+/** Geometry per suburb id: OSM polygon if bundled, else a 2 km circle. */
+const geometryById = new Map<string, GeoJSON.MultiPolygon | GeoJSON.Polygon>()
+
+function geometryFor(suburb: Suburb): GeoJSON.MultiPolygon | GeoJSON.Polygon {
+  const cached = geometryById.get(suburb.id)
+  if (cached) return cached
+  const fromOsm = BOUNDARIES.features.find((f) => f.properties.id === suburb.id)
+  const geom =
+    fromOsm?.geometry ??
+    (turf.circle(suburb.center, FALLBACK_CIRCLE_KM, { steps: 48, units: 'kilometers' })
+      .geometry as GeoJSON.Polygon)
+  geometryById.set(suburb.id, geom)
+  return geom
+}
+
+/** Properties attached to each rendered suburb feature. */
+export interface SuburbFeatureProps {
+  id: string
+  name: string
+  /** 0–1 value driving the colour ramp for the current metric; null = no data. */
+  value: number | null
+  /** Raw values for tooltips/popups. */
+  avgRent2Bed: number
+  freeFlowMin: number | null
+  peakMin: number | null
+  peakFactor: number
+  rentScore: number
+  commuteScore: number | null
+  hobbyScore: number | null
+  score: number
+  corridorLabel: string
+  /** JSON array of the suburb's activities: {label, emoji, rating}[]. */
+  activitiesJson: string
+  dimmed: boolean
+}
+
+export interface ActivityEntry {
+  label: string
+  emoji: string
+  rating: number
+}
+
+/** All activities in a suburb, best-rated first, as popup/tooltip data. */
+function activityEntries(suburbId: string): ActivityEntry[] {
+  const ratings = SUBURB_ACTIVITIES[suburbId] ?? {}
+  return (Object.entries(ratings) as Array<[ActivityId, number]>)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id, rating]) => ({ label: ACTIVITIES[id].label, emoji: ACTIVITIES[id].emoji, rating }))
+}
+
+/**
+ * The 0–1 colour value for a suburb under the selected metric.
+ * For time and rent the scale is inverted (low minutes / low rent = good
+ * = bright end of the ramp) so "brighter = better" holds on every layer.
+ */
+function metricValue(s: SuburbComputed, metric: MapMetric): number | null {
+  switch (metric) {
+    case 'score':
+      // Falls back to rent-only before a work pin is set (see scoring.ts).
+      return s.score
+    case 'time':
+      return s.commuteScore // already 1 - normalized(peakMin)
+    case 'rent':
+      return s.rentScore // already 1 - normalized(rent)
+    case 'hobby':
+      return s.hobbyScore // null until activities are selected
+  }
+}
+
+/** Build the full FeatureCollection consumed by the MapLibre source. */
+export function buildSuburbFeatureCollection(
+  computed: SuburbComputed[],
+  metric: MapMetric,
+  corridorLabelFor: (s: SuburbComputed) => string,
+): GeoJSON.FeatureCollection {
+  const features: GeoJSON.Feature[] = computed.map((s) => ({
+    type: 'Feature',
+    geometry: geometryFor(s),
+    properties: {
+      id: s.id,
+      name: s.name,
+      value: metricValue(s, metric),
+      avgRent2Bed: s.avgRent2Bed,
+      freeFlowMin: s.freeFlowMin,
+      peakMin: s.peakMin,
+      peakFactor: s.peakFactor,
+      rentScore: s.rentScore,
+      commuteScore: s.commuteScore,
+      hobbyScore: s.hobbyScore,
+      score: s.score,
+      corridorLabel: corridorLabelFor(s),
+      activitiesJson: JSON.stringify(activityEntries(s.id)),
+      dimmed: !s.passesFilters,
+    } satisfies SuburbFeatureProps,
+  }))
+  return { type: 'FeatureCollection', features }
+}
