@@ -14,6 +14,33 @@ import { ACTIVITIES, SUBURB_ACTIVITIES, type ActivityId } from '../data/activiti
 import { WIND_EXPOSURE, WIND_LABELS, type WindExposure } from '../data/wind'
 import { SAFETY_RATING, SAFETY_LABELS, type SafetyRating } from '../data/safety'
 import boundariesJson from '../data/suburbBoundaries.json'
+import parksJson from '../data/parks.json'
+
+interface ParkCounts {
+  parks: number
+  playgrounds: number
+  areaKm2: number
+}
+/** OSM park/playground counts per suburb (regenerate: npm run fetch-parks). */
+const PARKS = parksJson as Record<string, ParkCounts>
+
+/**
+ * 0–1 green-space value per suburb, computed once from static data.
+ * sqrt of density compresses outliers so one park-packed suburb doesn't
+ * flatten everyone else's colour.
+ */
+const PARKS_VALUE: Map<string, number> = (() => {
+  const density = new Map<string, number>()
+  for (const [id, c] of Object.entries(PARKS)) {
+    density.set(id, Math.sqrt((c.parks + c.playgrounds) / Math.max(c.areaKm2, 0.1)))
+  }
+  const values = [...density.values()]
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  const out = new Map<string, number>()
+  for (const [id, d] of density) out.set(id, max > min ? (d - min) / (max - min) : 0.5)
+  return out
+})()
 
 interface BoundaryFeature {
   type: 'Feature'
@@ -66,6 +93,9 @@ export interface SuburbFeatureProps {
   /** Relative safety rating, 1 (high crime) – 5 (safest here). */
   safetyRating: SafetyRating
   safetyLabel: string
+  /** OSM-counted green spaces within the suburb shape. */
+  parksCount: number
+  playgroundsCount: number
   dimmed: boolean
 }
 
@@ -105,6 +135,8 @@ function metricValue(s: SuburbComputed, metric: MapMetric): number | null {
     case 'safety':
       // rating 5 (safest) = 1 (green); rating 1 = 0 (red)
       return (safetyFor(s.id) - 1) / 4
+    case 'parks':
+      return PARKS_VALUE.get(s.id) ?? null
   }
 }
 
@@ -145,6 +177,8 @@ export function buildSuburbFeatureCollection(
       windLabel: WIND_LABELS[windFor(s.id)],
       safetyRating: safetyFor(s.id),
       safetyLabel: SAFETY_LABELS[safetyFor(s.id)],
+      parksCount: PARKS[s.id]?.parks ?? 0,
+      playgroundsCount: PARKS[s.id]?.playgrounds ?? 0,
       dimmed: !s.passesFilters,
     } satisfies SuburbFeatureProps,
   }))

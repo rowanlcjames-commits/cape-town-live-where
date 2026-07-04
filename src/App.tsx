@@ -22,6 +22,7 @@ export default function App() {
   const [maxCommute, setMaxCommute] = useState<number | null>(null)
   const [metric, setMetric] = useState<MapMetric>(DEFAULTS.metric)
   const [showIsochrones, setShowIsochrones] = useState(false)
+  const [showSchools, setShowSchools] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
 
   const matrix = useMatrix(workLocation)
@@ -84,6 +85,8 @@ export default function App() {
         onMetricChange={setMetric}
         showIsochrones={showIsochrones}
         onShowIsochronesChange={setShowIsochrones}
+        showSchools={showSchools}
+        onShowSchoolsChange={setShowSchools}
         matrixStatus={matrix.status}
         isochroneStatus={isochrones.status}
         rentRange={rentRange}
@@ -96,6 +99,7 @@ export default function App() {
         suburbFC={suburbFC}
         isochroneFC={isochrones.collection}
         showIsochrones={showIsochrones}
+        showSchools={showSchools}
         workLocation={workLocation}
         pinMode={pinMode}
         onSetPin={(loc) => setWorkLocation(loc)}

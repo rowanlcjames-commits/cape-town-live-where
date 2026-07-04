@@ -14,6 +14,7 @@ interface Props {
   /** Whether the user has selected any hobby activities. */
   hobbyActive: boolean
   showIsochrones: boolean
+  showSchools: boolean
   /** Average peak factor — used to express isochrone labels in peak minutes. */
   avgPeakFactor: number
 }
@@ -25,13 +26,14 @@ const METRIC_TITLES: Record<MapMetric, string> = {
   hobby: 'Lifestyle (hobby) score',
   wind: 'Summer wind (south-easter)',
   safety: 'Relative safety',
+  parks: 'Parks & playgrounds density',
 }
 
 function fmtRand(v: number): string {
   return `R${Math.round(v).toLocaleString('en-ZA')}`
 }
 
-export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochrones, avgPeakFactor }: Props) {
+export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochrones, showSchools, avgPeakFactor }: Props) {
   const gradient = `linear-gradient(to right, ${COLOR_RAMP.map(
     ([pos, color]) => `${color} ${pos * 100}%`,
   ).join(', ')})`
@@ -57,6 +59,9 @@ export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochron
   } else if (metric === 'safety') {
     left = 'Higher crime'
     right = 'Safer (relative)'
+  } else if (metric === 'parks') {
+    left = 'Few green spaces'
+    right = 'Park-rich'
   }
 
   return (
@@ -86,6 +91,25 @@ export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochron
           Rough, relative estimates from SAPS precinct patterns — precincts are far bigger than
           suburbs. Verify at saps.gov.za before deciding.
         </p>
+      )}
+      {metric === 'parks' && (
+        <p className="legend-hint">
+          Parks + playgrounds per km², counted from OpenStreetMap. Excludes mountains and
+          beaches — it measures neighbourhood green space, not wilderness access.
+        </p>
+      )}
+      {showSchools && (
+        <div className="legend-isochrones">
+          <div className="legend-title">Schools</div>
+          <div className="legend-iso-row">
+            <span className="legend-iso-swatch legend-dot" style={{ background: '#2563eb' }} />
+            <span>Public (government / Model C)</span>
+          </div>
+          <div className="legend-iso-row">
+            <span className="legend-iso-swatch legend-dot" style={{ background: '#9333ea' }} />
+            <span>Private / independent</span>
+          </div>
+        </div>
       )}
       {showIsochrones && (
         <div className="legend-isochrones">

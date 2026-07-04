@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "fetch-boundaries": "node scripts/fetch-boundaries.mjs"
+    "fetch-boundaries": "node scripts/fetch-boundaries.mjs",
+    "fetch-parks": "node scripts/fetch-parks.mjs"
   },
   "dependencies": {
     "@turf/turf": "^7.2.0",

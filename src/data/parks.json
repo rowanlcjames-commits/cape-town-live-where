@@ -1,0 +1,372 @@
+{
+ "cbd": {
+  "parks": 5,
+  "playgrounds": 0,
+  "areaKm2": 2.16
+ },
+ "gardens": {
+  "parks": 5,
+  "playgrounds": 2,
+  "areaKm2": 1.92
+ },
+ "woodstock": {
+  "parks": 9,
+  "playgrounds": 13,
+  "areaKm2": 3
+ },
+ "observatory": {
+  "parks": 8,
+  "playgrounds": 6,
+  "areaKm2": 3.54
+ },
+ "salt-river": {
+  "parks": 4,
+  "playgrounds": 5,
+  "areaKm2": 2.66
+ },
+ "mowbray": {
+  "parks": 2,
+  "playgrounds": 1,
+  "areaKm2": 2.71
+ },
+ "vredehoek": {
+  "parks": 10,
+  "playgrounds": 4,
+  "areaKm2": 1.39
+ },
+ "oranjezicht": {
+  "parks": 2,
+  "playgrounds": 1,
+  "areaKm2": 1.08
+ },
+ "tamboerskloof": {
+  "parks": 2,
+  "playgrounds": 2,
+  "areaKm2": 1.03
+ },
+ "bo-kaap": {
+  "parks": 0,
+  "playgrounds": 2,
+  "areaKm2": 0.56
+ },
+ "sea-point": {
+  "parks": 7,
+  "playgrounds": 6,
+  "areaKm2": 1.55
+ },
+ "green-point": {
+  "parks": 3,
+  "playgrounds": 5,
+  "areaKm2": 2
+ },
+ "mouille-point": {
+  "parks": 2,
+  "playgrounds": 4,
+  "areaKm2": 0.33
+ },
+ "three-anchor-bay": {
+  "parks": 2,
+  "playgrounds": 2,
+  "areaKm2": 0.3
+ },
+ "fresnaye": {
+  "parks": 1,
+  "playgrounds": 1,
+  "areaKm2": 0.73
+ },
+ "bantry-bay": {
+  "parks": 0,
+  "playgrounds": 0,
+  "areaKm2": 0.34
+ },
+ "clifton": {
+  "parks": 0,
+  "playgrounds": 0,
+  "areaKm2": 0.5
+ },
+ "camps-bay": {
+  "parks": 3,
+  "playgrounds": 6,
+  "areaKm2": 2.89
+ },
+ "llandudno": {
+  "parks": 0,
+  "playgrounds": 0,
+  "areaKm2": 0.59
+ },
+ "hout-bay": {
+  "parks": 3,
+  "playgrounds": 5,
+  "areaKm2": 12.53
+ },
+ "rondebosch": {
+  "parks": 6,
+  "playgrounds": 8,
+  "areaKm2": 6.78
+ },
+ "claremont": {
+  "parks": 10,
+  "playgrounds": 9,
+  "areaKm2": 5.22
+ },
+ "newlands": {
+  "parks": 8,
+  "playgrounds": 3,
+  "areaKm2": 3.5
+ },
+ "kenilworth": {
+  "parks": 3,
+  "playgrounds": 2,
+  "areaKm2": 3.47
+ },
+ "wynberg": {
+  "parks": 9,
+  "playgrounds": 6,
+  "areaKm2": 4.69
+ },
+ "plumstead": {
+  "parks": 7,
+  "playgrounds": 3,
+  "areaKm2": 4.34
+ },
+ "bergvliet": {
+  "parks": 7,
+  "playgrounds": 6,
+  "areaKm2": 3.35
+ },
+ "tokai": {
+  "parks": 3,
+  "playgrounds": 2,
+  "areaKm2": 9.83
+ },
+ "constantia": {
+  "parks": 11,
+  "playgrounds": 10,
+  "areaKm2": 24.44
+ },
+ "rosebank": {
+  "parks": 4,
+  "playgrounds": 1,
+  "areaKm2": 1.1
+ },
+ "pinelands": {
+  "parks": 46,
+  "playgrounds": 4,
+  "areaKm2": 5.99
+ },
+ "diep-river": {
+  "parks": 7,
+  "playgrounds": 5,
+  "areaKm2": 1.38
+ },
+ "meadowridge": {
+  "parks": 7,
+  "playgrounds": 4,
+  "areaKm2": 1.33
+ },
+ "kirstenhof": {
+  "parks": 6,
+  "playgrounds": 5,
+  "areaKm2": 1.52
+ },
+ "westlake": {
+  "parks": 9,
+  "playgrounds": 8,
+  "areaKm2": 12.53
+ },
+ "lakeside": {
+  "parks": 2,
+  "playgrounds": 1,
+  "areaKm2": 1.58
+ },
+ "muizenberg": {
+  "parks": 14,
+  "playgrounds": 8,
+  "areaKm2": 8.37
+ },
+ "marina-da-gama": {
+  "parks": 21,
+  "playgrounds": 15,
+  "areaKm2": 12.53
+ },
+ "st-james": {
+  "parks": 1,
+  "playgrounds": 0,
+  "areaKm2": 0.3
+ },
+ "kalk-bay": {
+  "parks": 7,
+  "playgrounds": 2,
+  "areaKm2": 12.53
+ },
+ "fish-hoek": {
+  "parks": 5,
+  "playgrounds": 9,
+  "areaKm2": 5.1
+ },
+ "sun-valley": {
+  "parks": 5,
+  "playgrounds": 1,
+  "areaKm2": 0.78
+ },
+ "noordhoek": {
+  "parks": 1,
+  "playgrounds": 0,
+  "areaKm2": 13.05
+ },
+ "kommetjie": {
+  "parks": 2,
+  "playgrounds": 0,
+  "areaKm2": 12.53
+ },
+ "simons-town": {
+  "parks": 1,
+  "playgrounds": 0,
+  "areaKm2": 12.53
+ },
+ "scarborough": {
+  "parks": 0,
+  "playgrounds": 0,
+  "areaKm2": 0.55
+ },
+ "bellville": {
+  "parks": 145,
+  "playgrounds": 62,
+  "areaKm2": 67.64
+ },
+ "durbanville": {
+  "parks": 62,
+  "playgrounds": 26,
+  "areaKm2": 23.19
+ },
+ "brackenfell": {
+  "parks": 63,
+  "playgrounds": 8,
+  "areaKm2": 12.53
+ },
+ "parow": {
+  "parks": 0,
+  "playgrounds": 1,
+  "areaKm2": 0.54
+ },
+ "goodwood": {
+  "parks": 24,
+  "playgrounds": 10,
+  "areaKm2": 17.79
+ },
+ "kraaifontein": {
+  "parks": 37,
+  "playgrounds": 11,
+  "areaKm2": 12.53
+ },
+ "kuils-river": {
+  "parks": 24,
+  "playgrounds": 10,
+  "areaKm2": 12.53
+ },
+ "edgemead": {
+  "parks": 53,
+  "playgrounds": 0,
+  "areaKm2": 3.73
+ },
+ "panorama": {
+  "parks": 3,
+  "playgrounds": 2,
+  "areaKm2": 0.93
+ },
+ "bothasig": {
+  "parks": 7,
+  "playgrounds": 2,
+  "areaKm2": 3.99
+ },
+ "plattekloof": {
+  "parks": 4,
+  "playgrounds": 0,
+  "areaKm2": 3.94
+ },
+ "welgemoed": {
+  "parks": 3,
+  "playgrounds": 3,
+  "areaKm2": 2.54
+ },
+ "burgundy-estate": {
+  "parks": 6,
+  "playgrounds": 5,
+  "areaKm2": 1.66
+ },
+ "milnerton": {
+  "parks": 91,
+  "playgrounds": 16,
+  "areaKm2": 32
+ },
+ "table-view": {
+  "parks": 24,
+  "playgrounds": 2,
+  "areaKm2": 8.5
+ },
+ "bloubergstrand": {
+  "parks": 9,
+  "playgrounds": 0,
+  "areaKm2": 2.16
+ },
+ "parklands": {
+  "parks": 47,
+  "playgrounds": 11,
+  "areaKm2": 7.08
+ },
+ "sunningdale": {
+  "parks": 39,
+  "playgrounds": 6,
+  "areaKm2": 2.85
+ },
+ "sunset-beach": {
+  "parks": 0,
+  "playgrounds": 1,
+  "areaKm2": 12.53
+ },
+ "big-bay": {
+  "parks": 11,
+  "playgrounds": 0,
+  "areaKm2": 12.53
+ },
+ "melkbosstrand": {
+  "parks": 1,
+  "playgrounds": 0,
+  "areaKm2": 6.25
+ },
+ "century-city": {
+  "parks": 3,
+  "playgrounds": 1,
+  "areaKm2": 2.65
+ },
+ "somerset-west": {
+  "parks": 148,
+  "playgrounds": 21,
+  "areaKm2": 56.11
+ },
+ "strand": {
+  "parks": 35,
+  "playgrounds": 11,
+  "areaKm2": 12.53
+ },
+ "gordons-bay": {
+  "parks": 31,
+  "playgrounds": 4,
+  "areaKm2": 12.53
+ },
+ "stellenbosch-central": {
+  "parks": 5,
+  "playgrounds": 3,
+  "areaKm2": 3.7
+ },
+ "die-boord": {
+  "parks": 17,
+  "playgrounds": 8,
+  "areaKm2": 12.53
+ },
+ "welgevonden": {
+  "parks": 62,
+  "playgrounds": 22,
+  "areaKm2": 12.53
+ }
+}

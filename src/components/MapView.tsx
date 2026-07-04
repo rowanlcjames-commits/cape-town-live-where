@@ -19,16 +19,29 @@ import {
 } from '../config/display'
 import type { IsochroneFeatureCollection } from '../lib/ors'
 import type { ActivityEntry, SuburbFeatureProps } from '../lib/geometry'
+import { SCHOOLS } from '../data/schools'
 
 interface Props {
   suburbFC: GeoJSON.FeatureCollection
   isochroneFC: IsochroneFeatureCollection | null
   showIsochrones: boolean
+  showSchools: boolean
   workLocation: WorkLocation | null
   pinMode: boolean
   onSetPin: (loc: WorkLocation) => void
   /** Called after a pin-mode click has been consumed. */
   onPinPlaced: () => void
+}
+
+const SCHOOL_COLORS = { public: '#2563eb', private: '#9333ea' }
+
+const SCHOOLS_FC: GeoJSON.FeatureCollection = {
+  type: 'FeatureCollection',
+  features: SCHOOLS.map((s) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: s.coords },
+    properties: { name: s.name, type: s.type, phase: s.phase },
+  })),
 }
 
 const EMPTY_FC: GeoJSON.FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -98,6 +111,7 @@ function popupHtml(p: SuburbFeatureProps): string {
         <tr><td>Est. peak commute</td><td><strong>${fmtMin(peakMin)}</strong> (×${p.peakFactor.toFixed(2)} ${esc(p.corridorLabel)})</td></tr>
         <tr><td>Summer wind</td><td>💨 ${esc(p.windLabel)}</td></tr>
         <tr><td>Safety</td><td>🛡️ ${esc(p.safetyLabel)}</td></tr>
+        <tr><td>Green space</td><td>🌳 ${p.parksCount} park${p.parksCount === 1 ? '' : 's'} · ${p.playgroundsCount} playground${p.playgroundsCount === 1 ? '' : 's'}</td></tr>
       </table>
       ${activitiesHtml}
       <div class="popup-scores">
@@ -112,7 +126,7 @@ function popupHtml(p: SuburbFeatureProps): string {
 }
 
 export function MapView({
-  suburbFC, isochroneFC, showIsochrones, workLocation, pinMode, onSetPin, onPinPlaced,
+  suburbFC, isochroneFC, showIsochrones, showSchools, workLocation, pinMode, onSetPin, onPinPlaced,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
@@ -199,6 +213,60 @@ export function MapView({
         },
       })
 
+      // Schools overlay: dots coloured by type, labels at closer zooms.
+      map.addSource('schools', { type: 'geojson', data: SCHOOLS_FC })
+      map.addLayer({
+        id: 'schools-circle',
+        type: 'circle',
+        source: 'schools',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': 5,
+          'circle-color': [
+            'match', ['get', 'type'],
+            'public', SCHOOL_COLORS.public,
+            SCHOOL_COLORS.private,
+          ] as unknown as maplibregl.ExpressionSpecification,
+          'circle-stroke-color': '#ffffff',
+          'circle-stroke-width': 1.5,
+        },
+      })
+      map.addLayer({
+        id: 'schools-label',
+        type: 'symbol',
+        source: 'schools',
+        minzoom: 11,
+        layout: {
+          visibility: 'none',
+          'text-field': ['get', 'name'],
+          'text-size': 11,
+          'text-offset': [0, 1.1],
+          'text-anchor': 'top',
+          'text-optional': true,
+        },
+        paint: {
+          'text-color': '#1f2937',
+          'text-halo-color': '#ffffff',
+          'text-halo-width': 1.5,
+        },
+      })
+      map.on('click', 'schools-circle', (e) => {
+        const f = e.features?.[0]
+        if (!f) return
+        e.preventDefault()
+        const { name, type, phase } = f.properties as { name: string; type: string; phase: string }
+        new maplibregl.Popup({ offset: 8 })
+          .setLngLat(e.lngLat)
+          .setHTML(
+            `<div class="suburb-popup"><h3>🏫 ${name}</h3>` +
+              `<p class="school-popup-meta">${type === 'public' ? 'Public (government)' : 'Private / independent'} · ${phase}</p>` +
+              `<p class="popup-dimmed">Verify admission policy & fees with the school.</p></div>`,
+          )
+          .addTo(map)
+      })
+      map.on('mouseenter', 'schools-circle', () => { map.getCanvas().style.cursor = 'pointer' })
+      map.on('mouseleave', 'schools-circle', () => { map.getCanvas().style.cursor = '' })
+
       // Hover: highlight + tooltip.
       const hoverPopup = new maplibregl.Popup({
         closeButton: false, closeOnClick: false, offset: 10, className: 'hover-tooltip',
@@ -243,6 +311,7 @@ export function MapView({
 
       // Click: pin mode → place pin; suburb → popup; empty map → place pin.
       map.on('click', (e: MapMouseEvent) => {
+        if (e.defaultPrevented) return // a school pin consumed this click
         const features = map.queryRenderedFeatures(e.point, { layers: ['suburb-fill'] })
         if (pinModeRef.current) {
           onSetPinRef.current({ lng: e.lngLat.lng, lat: e.lngLat.lat })
@@ -300,6 +369,20 @@ export function MapView({
     if (loadedRef.current) apply()
     else map.once('ctlw:ready', apply)
   }, [isochroneFC, showIsochrones])
+
+  // ── Schools overlay visibility ───────────────────────────────
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    const apply = () => {
+      const vis = showSchools ? 'visible' : 'none'
+      for (const layer of ['schools-circle', 'schools-label']) {
+        if (map.getLayer(layer)) map.setLayoutProperty(layer, 'visibility', vis)
+      }
+    }
+    if (loadedRef.current) apply()
+    else map.once('ctlw:ready', apply)
+  }, [showSchools])
 
   // ── Work pin marker ──────────────────────────────────────────
   useEffect(() => {

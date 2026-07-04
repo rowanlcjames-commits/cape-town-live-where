@@ -136,6 +136,8 @@ input[type='range'] { width: 100%; accent-color: #0d9488; }
   padding-top: 6px; border-top: 1px solid #f3f4f6; font-size: 12px; color: #374151;
 }
 .act-dots { color: #0d9488; letter-spacing: 1px; }
+.school-popup-meta { font-size: 12.5px; color: #374151; margin: 0; text-transform: capitalize; }
+.legend-dot { border-radius: 50%; width: 11px; height: 11px; }
 .tooltip-activities { color: #6b7280; font-size: 11.5px; }
 .popup-dimmed { font-size: 11.5px; color: #b45309; margin: 6px 0 0; }
 .hover-tooltip .maplibregl-popup-content { padding: 6px 10px; font-size: 12.5px; border-radius: 8px; }

@@ -43,8 +43,11 @@ friendly banner telling you how to add the key.
    well it covers *your* activities (rated 1–3 per suburb in
    [`src/data/activities.ts`](src/data/activities.ts)), and a second slider
    controls how much that blends into the combined score.
-6. Toggle map layers: **Combined / Travel time / Rent / Lifestyle / Wind / Safety**,
-   plus optional **travel-time bands** (isochrone rings). Hover a suburb for a quick
+6. Toggle map layers: **Combined / Travel time / Rent / Lifestyle / Wind / Safety /
+   Parks**, plus optional overlays: **travel-time bands** (isochrone rings) and
+   **Schools** (well-known public schools in blue, private in purple — curated list
+   in `src/data/schools.ts`). The Parks layer colours suburbs by parks + playgrounds
+   per km², counted from real OpenStreetMap data (`npm run fetch-parks` to refresh). Hover a suburb for a quick
    tooltip (including its activities); click it for the full breakdown (rent,
    free-flow vs peak minutes, corridor factor, wind, safety, activity list, scores).
 
@@ -98,6 +101,8 @@ making real decisions.
 | `src/data/activities.ts` | Per-suburb activity ratings (1–3) behind the Lifestyle score |
 | `src/data/wind.ts` | Summer south-easter exposure per suburb (0–3) |
 | `src/data/safety.ts` | Relative safety ratings (1–5) — read the caveats in the file header |
+| `src/data/schools.ts` | Curated well-known schools shown by the Schools overlay |
+| `src/data/parks.json` | OSM park/playground counts per suburb (regenerate: `npm run fetch-parks`) |
 
 ## Suburb boundaries
 

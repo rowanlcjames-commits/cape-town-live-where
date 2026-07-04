@@ -30,6 +30,8 @@ export interface ControlPanelProps {
   onMetricChange: (m: MapMetric) => void
   showIsochrones: boolean
   onShowIsochronesChange: (v: boolean) => void
+  showSchools: boolean
+  onShowSchoolsChange: (v: boolean) => void
   matrixStatus: OrsStatus
   isochroneStatus: OrsStatus
   rentRange: [number, number]
@@ -52,6 +54,7 @@ const METRICS: Array<{ value: MapMetric; label: string }> = [
   { value: 'hobby', label: 'Lifestyle' },
   { value: 'wind', label: '💨 Wind' },
   { value: 'safety', label: '🛡️ Safety' },
+  { value: 'parks', label: '🌳 Parks' },
 ]
 
 function numOrNull(raw: string): number | null {
@@ -66,6 +69,7 @@ export function ControlPanel(props: ControlPanelProps) {
     selectedActivities, onSelectedActivitiesChange, hobbyWeight, onHobbyWeightChange,
     maxRent, onMaxRentChange, maxCommute, onMaxCommuteChange,
     metric, onMetricChange, showIsochrones, onShowIsochronesChange,
+    showSchools, onShowSchoolsChange,
     matrixStatus, isochroneStatus, rentRange, peakRange, avgPeakFactor,
     collapsed, onToggleCollapsed,
   } = props
@@ -242,6 +246,14 @@ export function ControlPanel(props: ControlPanelProps) {
               />
               Travel-time bands (isochrones)
             </label>
+            <label className="radio-row">
+              <input
+                type="checkbox"
+                checked={showSchools}
+                onChange={(e) => onShowSchoolsChange(e.target.checked)}
+              />
+              🏫 Schools (well-known public &amp; private)
+            </label>
           </section>
 
           {loading && <div className="banner banner-info">Calculating drive times…</div>}
@@ -253,6 +265,7 @@ export function ControlPanel(props: ControlPanelProps) {
             peakRange={peakRange}
             hobbyActive={selectedActivities.length > 0}
             showIsochrones={showIsochrones}
+            showSchools={showSchools}
             avgPeakFactor={avgPeakFactor}
           />
 
