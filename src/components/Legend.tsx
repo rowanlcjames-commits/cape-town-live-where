@@ -23,6 +23,8 @@ const METRIC_TITLES: Record<MapMetric, string> = {
   time: 'Estimated peak commute',
   rent: 'Avg 2-bed rent',
   hobby: 'Lifestyle (hobby) score',
+  wind: 'Summer wind (south-easter)',
+  safety: 'Relative safety',
 }
 
 function fmtRand(v: number): string {
@@ -49,6 +51,12 @@ export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochron
   } else if (metric === 'hobby') {
     left = 'Few of your activities'
     right = 'All on your doorstep'
+  } else if (metric === 'wind') {
+    left = 'Wind-blasted'
+    right = 'Sheltered'
+  } else if (metric === 'safety') {
+    left = 'Higher crime'
+    right = 'Safer (relative)'
   }
 
   return (
@@ -67,6 +75,17 @@ export function Legend({ metric, rentRange, peakRange, hobbyActive, showIsochron
       )}
       {metric === 'hobby' && !hobbyActive && (
         <p className="legend-hint">Tick some activities under "Lifestyle &amp; hobbies" to colour this layer.</p>
+      )}
+      {metric === 'wind' && (
+        <p className="legend-hint">
+          Estimated exposure to the summer south-easter (Nov–Feb), not measured wind data.
+        </p>
+      )}
+      {metric === 'safety' && (
+        <p className="legend-hint">
+          Rough, relative estimates from SAPS precinct patterns — precincts are far bigger than
+          suburbs. Verify at saps.gov.za before deciding.
+        </p>
       )}
       {showIsochrones && (
         <div className="legend-isochrones">

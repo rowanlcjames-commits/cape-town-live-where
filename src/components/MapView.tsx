@@ -96,6 +96,8 @@ function popupHtml(p: SuburbFeatureProps): string {
         <tr><td>Avg 2-bed rent</td><td>${fmtRand(p.avgRent2Bed)}/mo</td></tr>
         <tr><td>Free-flow drive</td><td>${fmtMin(freeFlowMin)}</td></tr>
         <tr><td>Est. peak commute</td><td><strong>${fmtMin(peakMin)}</strong> (×${p.peakFactor.toFixed(2)} ${esc(p.corridorLabel)})</td></tr>
+        <tr><td>Summer wind</td><td>💨 ${esc(p.windLabel)}</td></tr>
+        <tr><td>Safety</td><td>🛡️ ${esc(p.safetyLabel)}</td></tr>
       </table>
       ${activitiesHtml}
       <div class="popup-scores">

@@ -43,7 +43,7 @@ export interface Suburb {
 export type Scenario = 'am' | 'pm' | 'offpeak'
 
 /** Which metric the choropleth is colouring by. */
-export type MapMetric = 'score' | 'time' | 'rent' | 'hobby'
+export type MapMetric = 'score' | 'time' | 'rent' | 'hobby' | 'wind' | 'safety'
 
 /** A suburb with everything computed for the current app state. */
 export interface SuburbComputed extends Suburb {

@@ -43,10 +43,18 @@ friendly banner telling you how to add the key.
    well it covers *your* activities (rated 1–3 per suburb in
    [`src/data/activities.ts`](src/data/activities.ts)), and a second slider
    controls how much that blends into the combined score.
-6. Toggle map layers: **Combined / Travel time / Rent / Lifestyle**, plus optional
-   **travel-time bands** (isochrone rings). Hover a suburb for a quick tooltip
-   (including its activities); click it for the full breakdown (rent, free-flow vs
-   peak minutes, corridor factor, activity list, scores).
+6. Toggle map layers: **Combined / Travel time / Rent / Lifestyle / Wind / Safety**,
+   plus optional **travel-time bands** (isochrone rings). Hover a suburb for a quick
+   tooltip (including its activities); click it for the full breakdown (rent,
+   free-flow vs peak minutes, corridor factor, wind, safety, activity list, scores).
+
+   The **Wind** layer shows estimated exposure to the summer south-easter — Cape
+   Town's microclimates are dramatic (Bantry Bay is near wind-free while Vredehoek
+   and Table View get flattened). The **Safety** layer shows rough *relative*
+   ratings based on SAPS precinct patterns; precincts are far larger than suburbs,
+   so treat it as a starting point and check
+   [saps.gov.za crime stats](https://www.saps.gov.za/services/crimestats.php)
+   before deciding.
 
 ## How the traffic estimate works — and its limits
 
@@ -88,6 +96,8 @@ making real decisions.
 | `src/config/display.ts` | Colour ramp, isochrone thresholds/colours, opacities, debounce, map defaults |
 | `src/data/suburbs.ts` | Suburb list: rents, centroids, groups, corridor overrides |
 | `src/data/activities.ts` | Per-suburb activity ratings (1–3) behind the Lifestyle score |
+| `src/data/wind.ts` | Summer south-easter exposure per suburb (0–3) |
+| `src/data/safety.ts` | Relative safety ratings (1–5) — read the caveats in the file header |
 
 ## Suburb boundaries
 

@@ -50,6 +50,8 @@ const METRICS: Array<{ value: MapMetric; label: string }> = [
   { value: 'time', label: 'Travel time' },
   { value: 'rent', label: 'Rent' },
   { value: 'hobby', label: 'Lifestyle' },
+  { value: 'wind', label: '💨 Wind' },
+  { value: 'safety', label: '🛡️ Safety' },
 ]
 
 function numOrNull(raw: string): number | null {

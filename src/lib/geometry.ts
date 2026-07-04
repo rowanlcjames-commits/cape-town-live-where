@@ -11,6 +11,8 @@ import * as turf from '@turf/turf'
 import type { Suburb, SuburbComputed, MapMetric } from '../types'
 import { FALLBACK_CIRCLE_KM } from '../config/display'
 import { ACTIVITIES, SUBURB_ACTIVITIES, type ActivityId } from '../data/activities'
+import { WIND_EXPOSURE, WIND_LABELS, type WindExposure } from '../data/wind'
+import { SAFETY_RATING, SAFETY_LABELS, type SafetyRating } from '../data/safety'
 import boundariesJson from '../data/suburbBoundaries.json'
 
 interface BoundaryFeature {
@@ -58,6 +60,12 @@ export interface SuburbFeatureProps {
   corridorLabel: string
   /** JSON array of the suburb's activities: {label, emoji, rating}[]. */
   activitiesJson: string
+  /** Summer south-easter exposure, 0 (sheltered) – 3 (wind-blasted). */
+  windExposure: WindExposure
+  windLabel: string
+  /** Relative safety rating, 1 (high crime) – 5 (safest here). */
+  safetyRating: SafetyRating
+  safetyLabel: string
   dimmed: boolean
 }
 
@@ -91,7 +99,23 @@ function metricValue(s: SuburbComputed, metric: MapMetric): number | null {
       return s.rentScore // already 1 - normalized(rent)
     case 'hobby':
       return s.hobbyScore // null until activities are selected
+    case 'wind':
+      // 0 exposure (sheltered) = 1 (good/green); 3 (blasted) = 0 (red)
+      return (3 - windFor(s.id)) / 3
+    case 'safety':
+      // rating 5 (safest) = 1 (green); rating 1 = 0 (red)
+      return (safetyFor(s.id) - 1) / 4
   }
+}
+
+/** Wind exposure with a middle-of-the-road default for unlisted suburbs. */
+function windFor(suburbId: string): WindExposure {
+  return WIND_EXPOSURE[suburbId] ?? 1
+}
+
+/** Safety rating with a neutral default for unlisted suburbs. */
+function safetyFor(suburbId: string): SafetyRating {
+  return SAFETY_RATING[suburbId] ?? 3
 }
 
 /** Build the full FeatureCollection consumed by the MapLibre source. */
@@ -117,6 +141,10 @@ export function buildSuburbFeatureCollection(
       score: s.score,
       corridorLabel: corridorLabelFor(s),
       activitiesJson: JSON.stringify(activityEntries(s.id)),
+      windExposure: windFor(s.id),
+      windLabel: WIND_LABELS[windFor(s.id)],
+      safetyRating: safetyFor(s.id),
+      safetyLabel: SAFETY_LABELS[safetyFor(s.id)],
       dimmed: !s.passesFilters,
     } satisfies SuburbFeatureProps,
   }))
