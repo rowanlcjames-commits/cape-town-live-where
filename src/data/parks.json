@@ -95,9 +95,9 @@
   "areaKm2": 0.59
  },
  "hout-bay": {
-  "parks": 3,
+  "parks": 4,
   "playgrounds": 5,
-  "areaKm2": 12.53
+  "areaKm2": 18.85
  },
  "rondebosch": {
   "parks": 6,
@@ -170,9 +170,9 @@
   "areaKm2": 1.52
  },
  "westlake": {
-  "parks": 9,
-  "playgrounds": 8,
-  "areaKm2": 12.53
+  "parks": 2,
+  "playgrounds": 3,
+  "areaKm2": 4.32
  },
  "lakeside": {
   "parks": 2,
@@ -185,9 +185,9 @@
   "areaKm2": 8.37
  },
  "marina-da-gama": {
-  "parks": 21,
-  "playgrounds": 15,
-  "areaKm2": 12.53
+  "parks": 11,
+  "playgrounds": 6,
+  "areaKm2": 3.5
  },
  "st-james": {
   "parks": 1,
@@ -195,9 +195,9 @@
   "areaKm2": 0.3
  },
  "kalk-bay": {
-  "parks": 7,
-  "playgrounds": 2,
-  "areaKm2": 12.53
+  "parks": 5,
+  "playgrounds": 0,
+  "areaKm2": 2.34
  },
  "fish-hoek": {
   "parks": 5,
@@ -217,12 +217,12 @@
  "kommetjie": {
   "parks": 2,
   "playgrounds": 0,
-  "areaKm2": 12.53
+  "areaKm2": 4.99
  },
  "simons-town": {
-  "parks": 1,
+  "parks": 0,
   "playgrounds": 0,
-  "areaKm2": 12.53
+  "areaKm2": 9.07
  },
  "scarborough": {
   "parks": 0,
@@ -240,9 +240,9 @@
   "areaKm2": 23.19
  },
  "brackenfell": {
-  "parks": 63,
-  "playgrounds": 8,
-  "areaKm2": 12.53
+  "parks": 125,
+  "playgrounds": 16,
+  "areaKm2": 25.41
  },
  "parow": {
   "parks": 0,
@@ -255,14 +255,14 @@
   "areaKm2": 17.79
  },
  "kraaifontein": {
-  "parks": 37,
-  "playgrounds": 11,
-  "areaKm2": 12.53
+  "parks": 64,
+  "playgrounds": 19,
+  "areaKm2": 22.87
  },
  "kuils-river": {
-  "parks": 24,
-  "playgrounds": 10,
-  "areaKm2": 12.53
+  "parks": 65,
+  "playgrounds": 24,
+  "areaKm2": 25.27
  },
  "edgemead": {
   "parks": 53,
@@ -321,13 +321,13 @@
  },
  "sunset-beach": {
   "parks": 0,
-  "playgrounds": 1,
-  "areaKm2": 12.53
+  "playgrounds": 0,
+  "areaKm2": 3.53
  },
  "big-bay": {
-  "parks": 11,
+  "parks": 7,
   "playgrounds": 0,
-  "areaKm2": 12.53
+  "areaKm2": 5.27
  },
  "melkbosstrand": {
   "parks": 1,
@@ -347,12 +347,12 @@
  "strand": {
   "parks": 35,
   "playgrounds": 11,
-  "areaKm2": 12.53
+  "areaKm2": 16.77
  },
  "gordons-bay": {
-  "parks": 31,
-  "playgrounds": 4,
-  "areaKm2": 12.53
+  "parks": 24,
+  "playgrounds": 3,
+  "areaKm2": 9.88
  },
  "stellenbosch-central": {
   "parks": 5,
@@ -360,13 +360,13 @@
   "areaKm2": 3.7
  },
  "die-boord": {
-  "parks": 17,
-  "playgrounds": 8,
-  "areaKm2": 12.53
+  "parks": 6,
+  "playgrounds": 3,
+  "areaKm2": 4.76
  },
  "welgevonden": {
-  "parks": 62,
-  "playgrounds": 22,
-  "areaKm2": 12.53
+  "parks": 8,
+  "playgrounds": 9,
+  "areaKm2": 3.52
  }
 }

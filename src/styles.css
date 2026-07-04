@@ -82,6 +82,18 @@ body {
 }
 .pin-button:hover { background: #f3f4f6; }
 .pin-button.active { border-color: #e11d48; color: #e11d48; background: #fff1f2; }
+.pin-button-b.active { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+
+/* Second work location block */
+.link-button {
+  border: none; background: none; color: #0d9488; cursor: pointer;
+  font-size: 12.5px; padding: 6px 0 0; text-align: left; text-decoration: underline;
+}
+.second-work { margin-top: 10px; padding: 10px; background: #f9fafb; border: 1px solid #f3f4f6; border-radius: 8px; }
+.second-work-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.second-work-head h3 { font-size: 12.5px; margin: 0; color: #374151; }
+.second-work-head .link-button { padding: 0; color: #b91c1c; }
+.combine-row { margin-top: 8px; }
 
 /* Form rows */
 .radio-row { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }

@@ -3,7 +3,8 @@
  * priority slider, filters, layer toggles, legend and status/disclaimers.
  */
 
-import type { MapMetric, OrsStatus, Scenario, WorkLocation } from '../types'
+import { useState } from 'react'
+import type { CommuteCombine, MapMetric, OrsStatus, Scenario, WorkLocation } from '../types'
 import { ACTIVITIES, ACTIVITY_IDS, type ActivityId } from '../data/activities'
 import { hasOrsKey } from '../lib/ors'
 import { SearchBox } from './SearchBox'
@@ -12,8 +13,12 @@ import { Legend } from './Legend'
 export interface ControlPanelProps {
   workLocation: WorkLocation | null
   onSelectWorkLocation: (loc: WorkLocation) => void
-  pinMode: boolean
-  onTogglePinMode: () => void
+  workLocation2: WorkLocation | null
+  onSelectWorkLocation2: (loc: WorkLocation | null) => void
+  pinTarget: 'A' | 'B' | null
+  onPinTargetChange: (t: 'A' | 'B' | null) => void
+  combine: CommuteCombine
+  onCombineChange: (c: CommuteCombine) => void
   scenario: Scenario
   onScenarioChange: (s: Scenario) => void
   weight: number
@@ -64,7 +69,8 @@ function numOrNull(raw: string): number | null {
 
 export function ControlPanel(props: ControlPanelProps) {
   const {
-    workLocation, onSelectWorkLocation, pinMode, onTogglePinMode,
+    workLocation, onSelectWorkLocation, workLocation2, onSelectWorkLocation2,
+    pinTarget, onPinTargetChange, combine, onCombineChange,
     scenario, onScenarioChange, weight, onWeightChange,
     selectedActivities, onSelectedActivitiesChange, hobbyWeight, onHobbyWeightChange,
     maxRent, onMaxRentChange, maxCommute, onMaxCommuteChange,
@@ -73,6 +79,9 @@ export function ControlPanel(props: ControlPanelProps) {
     matrixStatus, isochroneStatus, rentRange, peakRange, avgPeakFactor,
     collapsed, onToggleCollapsed,
   } = props
+
+  const [showSecondWork, setShowSecondWork] = useState(false)
+  const secondVisible = showSecondWork || workLocation2 !== null
 
   const loading = matrixStatus.kind === 'loading' || isochroneStatus.kind === 'loading'
   const error =
@@ -112,10 +121,72 @@ export function ControlPanel(props: ControlPanelProps) {
           <section>
             <h2>1. Work location</h2>
             <SearchBox workLocation={workLocation} onSelect={onSelectWorkLocation} />
-            <button type="button" className={`pin-button ${pinMode ? 'active' : ''}`} onClick={onTogglePinMode}>
-              {pinMode ? 'Click the map to drop the pin…' : '📍 Drop pin on map'}
+            <button
+              type="button"
+              className={`pin-button ${pinTarget === 'A' ? 'active' : ''}`}
+              onClick={() => onPinTargetChange(pinTarget === 'A' ? null : 'A')}
+            >
+              {pinTarget === 'A' ? 'Click the map to drop the pin…' : '📍 Drop pin on map'}
             </button>
             <p className="hint">You can also drag the pin once placed.</p>
+
+            {!secondVisible ? (
+              <button type="button" className="link-button" onClick={() => setShowSecondWork(true)}>
+                + Add a second work location (e.g. partner)
+              </button>
+            ) : (
+              <div className="second-work">
+                <div className="second-work-head">
+                  <h3>Second work location</h3>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      onSelectWorkLocation2(null)
+                      setShowSecondWork(false)
+                      if (pinTarget === 'B') onPinTargetChange(null)
+                    }}
+                  >
+                    Remove
+                  </button>
+                </div>
+                <SearchBox
+                  workLocation={workLocation2}
+                  onSelect={onSelectWorkLocation2}
+                  placeholder="Search partner's work address…"
+                />
+                <button
+                  type="button"
+                  className={`pin-button pin-button-b ${pinTarget === 'B' ? 'active' : ''}`}
+                  onClick={() => onPinTargetChange(pinTarget === 'B' ? null : 'B')}
+                >
+                  {pinTarget === 'B' ? 'Click the map to drop pin 2…' : '📍 Drop pin 2 on map'}
+                </button>
+                {workLocation && workLocation2 && (
+                  <div className="combine-row">
+                    <span className="hint">Score suburbs by:</span>
+                    <label className="radio-row">
+                      <input
+                        type="radio"
+                        name="combine"
+                        checked={combine === 'worst'}
+                        onChange={() => onCombineChange('worst')}
+                      />
+                      Longest of the two commutes
+                    </label>
+                    <label className="radio-row">
+                      <input
+                        type="radio"
+                        name="combine"
+                        checked={combine === 'average'}
+                        onChange={() => onCombineChange('average')}
+                      />
+                      Average of the two
+                    </label>
+                  </div>
+                )}
+              </div>
+            )}
           </section>
 
           <section>
@@ -244,7 +315,7 @@ export function ControlPanel(props: ControlPanelProps) {
                 checked={showIsochrones}
                 onChange={(e) => onShowIsochronesChange(e.target.checked)}
               />
-              Travel-time bands (isochrones)
+              Travel-time bands (from work location 1)
             </label>
             <label className="radio-row">
               <input

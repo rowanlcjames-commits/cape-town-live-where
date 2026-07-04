@@ -68,6 +68,7 @@ async function loadOverpass() {
 async function main() {
   const suburbs = readSuburbs()
   const boundaries = JSON.parse(readFileSync(join(SRC, 'suburbBoundaries.json'), 'utf8'))
+  const manual = JSON.parse(readFileSync(join(SRC, 'manualBoundaries.json'), 'utf8'))
   const data = await loadOverpass()
 
   // One representative point per park/playground.
@@ -82,7 +83,9 @@ async function main() {
 
   const result = {}
   for (const s of suburbs) {
-    const boundary = boundaries.features.find((f) => f.properties.id === s.id)
+    const boundary =
+      boundaries.features.find((f) => f.properties.id === s.id) ??
+      manual.features.find((f) => f.properties.id === s.id)
     const shape = boundary
       ? turf.feature(boundary.geometry)
       : turf.circle(s.center, FALLBACK_CIRCLE_KM, { steps: 48, units: 'kilometers' })

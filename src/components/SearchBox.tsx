@@ -11,9 +11,10 @@ import { useDebouncedValue } from '../hooks/useDebouncedValue'
 interface Props {
   workLocation: WorkLocation | null
   onSelect: (loc: WorkLocation) => void
+  placeholder?: string
 }
 
-export function SearchBox({ workLocation, onSelect }: Props) {
+export function SearchBox({ workLocation, onSelect, placeholder }: Props) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<GeocodeResult[]>([])
   const [open, setOpen] = useState(false)
@@ -62,7 +63,7 @@ export function SearchBox({ workLocation, onSelect }: Props) {
       <input
         type="text"
         value={query}
-        placeholder="Search work address…"
+        placeholder={placeholder ?? 'Search work address…'}
         onChange={(e) => setQuery(e.target.value)}
         onFocus={() => results.length > 0 && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}

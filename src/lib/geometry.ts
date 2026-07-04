@@ -54,15 +54,22 @@ interface BoundaryCollection {
 
 const BOUNDARIES = boundariesJson as BoundaryCollection
 
+import manualBoundariesJson from '../data/manualBoundaries.json'
+/** Hand-drawn approximate shapes for suburbs missing from OSM. */
+const MANUAL_BOUNDARIES = manualBoundariesJson as unknown as BoundaryCollection
+
 /** Geometry per suburb id: OSM polygon if bundled, else a 2 km circle. */
 const geometryById = new Map<string, GeoJSON.MultiPolygon | GeoJSON.Polygon>()
 
+/** Preference: real OSM polygon → hand-drawn approximation → 2 km circle. */
 function geometryFor(suburb: Suburb): GeoJSON.MultiPolygon | GeoJSON.Polygon {
   const cached = geometryById.get(suburb.id)
   if (cached) return cached
   const fromOsm = BOUNDARIES.features.find((f) => f.properties.id === suburb.id)
+  const fromManual = MANUAL_BOUNDARIES.features.find((f) => f.properties.id === suburb.id)
   const geom =
     fromOsm?.geometry ??
+    fromManual?.geometry ??
     (turf.circle(suburb.center, FALLBACK_CIRCLE_KM, { steps: 48, units: 'kilometers' })
       .geometry as GeoJSON.Polygon)
   geometryById.set(suburb.id, geom)
@@ -79,6 +86,8 @@ export interface SuburbFeatureProps {
   avgRent2Bed: number
   freeFlowMin: number | null
   peakMin: number | null
+  peakMinA: number | null
+  peakMinB: number | null
   peakFactor: number
   rentScore: number
   commuteScore: number | null
@@ -166,6 +175,8 @@ export function buildSuburbFeatureCollection(
       avgRent2Bed: s.avgRent2Bed,
       freeFlowMin: s.freeFlowMin,
       peakMin: s.peakMin,
+      peakMinA: s.peakMinA,
+      peakMinB: s.peakMinB,
       peakFactor: s.peakFactor,
       rentScore: s.rentScore,
       commuteScore: s.commuteScore,

@@ -9,7 +9,7 @@
  * and normalize() is min–max across all suburbs currently on the map.
  */
 
-import type { Scenario, Suburb, SuburbComputed } from '../types'
+import type { CommuteCombine, Scenario, Suburb, SuburbComputed } from '../types'
 import { peakFactorFor } from '../config/peakFactors'
 import { SUBURB_ACTIVITIES, type ActivityId } from '../data/activities'
 
@@ -17,6 +17,10 @@ export interface ScoringInput {
   suburbs: Suburb[]
   /** Free-flow minutes per suburb id (from the ORS matrix); null = unknown. */
   freeFlowMinById: Map<string, number | null> | null
+  /** Same, for the optional second work location. */
+  freeFlowMinById2: Map<string, number | null> | null
+  /** How the two commutes fold into one number (ignored with one pin). */
+  combine: CommuteCombine
   scenario: Scenario
   /** Priority slider, 0 = all rent … 1 = all commute. */
   weight: number
@@ -56,16 +60,37 @@ function normalize(v: number, min: number, max: number): number {
  * the combined score falls back to rent-only so the map still renders.
  */
 export function computeScores(input: ScoringInput): SuburbComputed[] {
-  const { suburbs, freeFlowMinById, scenario, weight, selectedActivities, hobbyWeight, maxRent, maxCommuteMin } = input
+  const {
+    suburbs, freeFlowMinById, freeFlowMinById2, combine,
+    scenario, weight, selectedActivities, hobbyWeight, maxRent, maxCommuteMin,
+  } = input
 
   const rents = suburbs.map((s) => s.avgRent2Bed)
   const { min: rentMin, max: rentMax } = minMax(rents)
 
   // First pass: peak minutes per suburb (null when unknown/unreachable).
+  // With two work pins the per-suburb value is the worst (or average) of
+  // the two peak commutes; a pin whose data is missing is just ignored.
+  const peakAById = new Map<string, number | null>()
+  const peakBById = new Map<string, number | null>()
   const peakById = new Map<string, number | null>()
   for (const s of suburbs) {
-    const free = freeFlowMinById?.get(s.id) ?? null
-    peakById.set(s.id, free === null ? null : free * peakFactorFor(s, scenario))
+    const factor = peakFactorFor(s, scenario)
+    const freeA = freeFlowMinById?.get(s.id) ?? null
+    const freeB = freeFlowMinById2?.get(s.id) ?? null
+    const peakA = freeA === null ? null : freeA * factor
+    const peakB = freeB === null ? null : freeB * factor
+    peakAById.set(s.id, peakA)
+    peakBById.set(s.id, peakB)
+    const known = [peakA, peakB].filter((v): v is number => v !== null)
+    peakById.set(
+      s.id,
+      known.length === 0
+        ? null
+        : combine === 'average'
+          ? known.reduce((a, b) => a + b, 0) / known.length
+          : Math.max(...known),
+    )
   }
   const knownPeaks = [...peakById.values()].filter((v): v is number => v !== null)
   const peakRange = knownPeaks.length > 0 ? minMax(knownPeaks) : null
@@ -94,6 +119,8 @@ export function computeScores(input: ScoringInput): SuburbComputed[] {
       ...s,
       freeFlowMin: free,
       peakMin: peak,
+      peakMinA: peakAById.get(s.id) ?? null,
+      peakMinB: peakBById.get(s.id) ?? null,
       peakFactor: peakFactorFor(s, scenario),
       rentScore,
       commuteScore,

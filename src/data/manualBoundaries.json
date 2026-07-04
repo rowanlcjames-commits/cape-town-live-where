@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "_comment": "Hand-drawn APPROXIMATE boundaries for suburbs that have no polygon in OpenStreetMap. Rough shapes that follow coastlines and main roads — better than circles, not survey-accurate. Edit visually by pasting a feature into geojson.io. Used as second preference after suburbBoundaries.json (OSM); anything missing from both falls back to a 2 km circle.",
+  "features": [
+    { "type": "Feature", "properties": { "id": "hout-bay" }, "geometry": { "type": "Polygon", "coordinates": [[[18.335, -34.020], [18.352, -34.005], [18.372, -34.008], [18.383, -34.022], [18.380, -34.040], [18.365, -34.052], [18.350, -34.053], [18.337, -34.045], [18.330, -34.032], [18.335, -34.020]]] } },
+    { "type": "Feature", "properties": { "id": "westlake" }, "geometry": { "type": "Polygon", "coordinates": [[[18.425, -34.070], [18.450, -34.068], [18.457, -34.078], [18.448, -34.086], [18.428, -34.083], [18.425, -34.070]]] } },
+    { "type": "Feature", "properties": { "id": "marina-da-gama" }, "geometry": { "type": "Polygon", "coordinates": [[[18.465, -34.083], [18.482, -34.084], [18.484, -34.100], [18.475, -34.106], [18.466, -34.100], [18.465, -34.083]]] } },
+    { "type": "Feature", "properties": { "id": "kalk-bay" }, "geometry": { "type": "Polygon", "coordinates": [[[18.440, -34.121], [18.455, -34.125], [18.460, -34.131], [18.452, -34.136], [18.438, -34.132], [18.435, -34.126], [18.440, -34.121]]] } },
+    { "type": "Feature", "properties": { "id": "kommetjie" }, "geometry": { "type": "Polygon", "coordinates": [[[18.318, -34.128], [18.340, -34.128], [18.348, -34.140], [18.338, -34.150], [18.322, -34.147], [18.318, -34.128]]] } },
+    { "type": "Feature", "properties": { "id": "simons-town" }, "geometry": { "type": "Polygon", "coordinates": [[[18.418, -34.165], [18.432, -34.170], [18.440, -34.185], [18.445, -34.200], [18.435, -34.212], [18.422, -34.205], [18.418, -34.188], [18.413, -34.175], [18.418, -34.165]]] } },
+    { "type": "Feature", "properties": { "id": "brackenfell" }, "geometry": { "type": "Polygon", "coordinates": [[[18.670, -33.855], [18.720, -33.855], [18.732, -33.875], [18.722, -33.898], [18.685, -33.900], [18.665, -33.882], [18.670, -33.855]]] } },
+    { "type": "Feature", "properties": { "id": "kraaifontein" }, "geometry": { "type": "Polygon", "coordinates": [[[18.695, -33.830], [18.745, -33.828], [18.760, -33.848], [18.745, -33.868], [18.705, -33.868], [18.692, -33.852], [18.695, -33.830]]] } },
+    { "type": "Feature", "properties": { "id": "kuils-river" }, "geometry": { "type": "Polygon", "coordinates": [[[18.658, -33.895], [18.700, -33.895], [18.712, -33.918], [18.700, -33.945], [18.665, -33.945], [18.652, -33.920], [18.658, -33.895]]] } },
+    { "type": "Feature", "properties": { "id": "sunset-beach" }, "geometry": { "type": "Polygon", "coordinates": [[[18.474, -33.848], [18.490, -33.847], [18.494, -33.867], [18.478, -33.870], [18.474, -33.848]]] } },
+    { "type": "Feature", "properties": { "id": "big-bay" }, "geometry": { "type": "Polygon", "coordinates": [[[18.448, -33.782], [18.470, -33.782], [18.474, -33.800], [18.458, -33.807], [18.448, -33.798], [18.448, -33.782]]] } },
+    { "type": "Feature", "properties": { "id": "strand" }, "geometry": { "type": "Polygon", "coordinates": [[[18.802, -34.095], [18.840, -34.090], [18.858, -34.105], [18.845, -34.125], [18.818, -34.130], [18.800, -34.112], [18.802, -34.095]]] } },
+    { "type": "Feature", "properties": { "id": "gordons-bay" }, "geometry": { "type": "Polygon", "coordinates": [[[18.848, -34.150], [18.878, -34.148], [18.890, -34.162], [18.880, -34.178], [18.858, -34.175], [18.845, -34.160], [18.848, -34.150]]] } },
+    { "type": "Feature", "properties": { "id": "die-boord" }, "geometry": { "type": "Polygon", "coordinates": [[[18.838, -33.944], [18.860, -33.943], [18.865, -33.958], [18.852, -33.966], [18.838, -33.958], [18.838, -33.944]]] } },
+    { "type": "Feature", "properties": { "id": "welgevonden" }, "geometry": { "type": "Polygon", "coordinates": [[[18.847, -33.905], [18.865, -33.905], [18.868, -33.920], [18.854, -33.924], [18.845, -33.917], [18.847, -33.905]]] } }
+  ]
+}

@@ -27,8 +27,10 @@ interface Props {
   showIsochrones: boolean
   showSchools: boolean
   workLocation: WorkLocation | null
-  pinMode: boolean
-  onSetPin: (loc: WorkLocation) => void
+  workLocation2: WorkLocation | null
+  /** Which pin the next map click places ('A' = work 1, 'B' = work 2). */
+  pinTarget: 'A' | 'B' | null
+  onSetPin: (loc: WorkLocation, which: 'A' | 'B') => void
   /** Called after a pin-mode click has been consumed. */
   onPinPlaced: () => void
 }
@@ -93,9 +95,19 @@ function popupHtml(p: SuburbFeatureProps): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   const freeFlowMin = numOrNull(p.freeFlowMin)
   const peakMin = numOrNull(p.peakMin)
+  const peakMinA = numOrNull(p.peakMinA)
+  const peakMinB = numOrNull(p.peakMinB)
   const commuteScore = numOrNull(p.commuteScore)
   const hobbyScore = numOrNull(p.hobbyScore)
   const activities = parseActivities(p.activitiesJson)
+  // With two work pins, show the per-pin breakdown; otherwise the classic rows.
+  const commuteRows =
+    peakMinB !== null
+      ? `<tr><td>Work 1 peak</td><td>${fmtMin(peakMinA)}</td></tr>
+         <tr><td>Work 2 peak</td><td>${fmtMin(peakMinB)}</td></tr>
+         <tr><td>Combined</td><td><strong>${fmtMin(peakMin)}</strong> (×${p.peakFactor.toFixed(2)} ${esc(p.corridorLabel)})</td></tr>`
+      : `<tr><td>Free-flow drive</td><td>${fmtMin(freeFlowMin)}</td></tr>
+         <tr><td>Est. peak commute</td><td><strong>${fmtMin(peakMin)}</strong> (×${p.peakFactor.toFixed(2)} ${esc(p.corridorLabel)})</td></tr>`
   const activitiesHtml =
     activities.length > 0
       ? `<div class="popup-activities">${activities
@@ -107,8 +119,7 @@ function popupHtml(p: SuburbFeatureProps): string {
       <h3>${esc(p.name)}</h3>
       <table>
         <tr><td>Avg 2-bed rent</td><td>${fmtRand(p.avgRent2Bed)}/mo</td></tr>
-        <tr><td>Free-flow drive</td><td>${fmtMin(freeFlowMin)}</td></tr>
-        <tr><td>Est. peak commute</td><td><strong>${fmtMin(peakMin)}</strong> (×${p.peakFactor.toFixed(2)} ${esc(p.corridorLabel)})</td></tr>
+        ${commuteRows}
         <tr><td>Summer wind</td><td>💨 ${esc(p.windLabel)}</td></tr>
         <tr><td>Safety</td><td>🛡️ ${esc(p.safetyLabel)}</td></tr>
         <tr><td>Green space</td><td>🌳 ${p.parksCount} park${p.parksCount === 1 ? '' : 's'} · ${p.playgroundsCount} playground${p.playgroundsCount === 1 ? '' : 's'}</td></tr>
@@ -126,18 +137,19 @@ function popupHtml(p: SuburbFeatureProps): string {
 }
 
 export function MapView({
-  suburbFC, isochroneFC, showIsochrones, showSchools, workLocation, pinMode, onSetPin, onPinPlaced,
+  suburbFC, isochroneFC, showIsochrones, showSchools, workLocation, workLocation2, pinTarget, onSetPin, onPinPlaced,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
   const markerRef = useRef<Marker | null>(null)
+  const marker2Ref = useRef<Marker | null>(null)
   const hoverPopupRef = useRef<Popup | null>(null)
   const hoveredIdRef = useRef<string | null>(null)
   const loadedRef = useRef(false)
 
   // Refs so map event handlers always see current values without re-binding.
-  const pinModeRef = useRef(pinMode)
-  pinModeRef.current = pinMode
+  const pinTargetRef = useRef(pinTarget)
+  pinTargetRef.current = pinTarget
   const onSetPinRef = useRef(onSetPin)
   onSetPinRef.current = onSetPin
   const onPinPlacedRef = useRef(onPinPlaced)
@@ -276,7 +288,7 @@ export function MapView({
       map.on('mousemove', 'suburb-fill', (e) => {
         const feature = e.features?.[0]
         if (!feature) return
-        map.getCanvas().style.cursor = pinModeRef.current ? 'crosshair' : 'pointer'
+        map.getCanvas().style.cursor = pinTargetRef.current ? 'crosshair' : 'pointer'
         const id = feature.properties.id as string
         if (hoveredIdRef.current !== null && hoveredIdRef.current !== id) {
           map.setFeatureState({ source: 'suburbs', id: hoveredIdRef.current }, { hover: false })
@@ -309,17 +321,18 @@ export function MapView({
         hoverPopup.remove()
       })
 
-      // Click: pin mode → place pin; suburb → popup; empty map → place pin.
+      // Click: pin mode → place targeted pin; suburb → popup; empty map → move pin 1.
       map.on('click', (e: MapMouseEvent) => {
         if (e.defaultPrevented) return // a school pin consumed this click
         const features = map.queryRenderedFeatures(e.point, { layers: ['suburb-fill'] })
-        if (pinModeRef.current) {
-          onSetPinRef.current({ lng: e.lngLat.lng, lat: e.lngLat.lat })
+        const target = pinTargetRef.current
+        if (target) {
+          onSetPinRef.current({ lng: e.lngLat.lng, lat: e.lngLat.lat }, target)
           onPinPlacedRef.current()
           return
         }
         if (features.length === 0) {
-          onSetPinRef.current({ lng: e.lngLat.lng, lat: e.lngLat.lat })
+          onSetPinRef.current({ lng: e.lngLat.lng, lat: e.lngLat.lat }, 'A')
           return
         }
         const p = features[0].properties as unknown as SuburbFeatureProps
@@ -384,31 +397,38 @@ export function MapView({
     else map.once('ctlw:ready', apply)
   }, [showSchools])
 
-  // ── Work pin marker ──────────────────────────────────────────
-  useEffect(() => {
+  // ── Work pin markers (1 = red, 2 = blue) ─────────────────────
+  function syncMarker(
+    ref: React.MutableRefObject<Marker | null>,
+    loc: WorkLocation | null,
+    which: 'A' | 'B',
+    color: string,
+  ) {
     const map = mapRef.current
     if (!map) return
-    if (!workLocation) {
-      markerRef.current?.remove()
-      markerRef.current = null
+    if (!loc) {
+      ref.current?.remove()
+      ref.current = null
       return
     }
-    if (!markerRef.current) {
-      const marker = new maplibregl.Marker({ draggable: true, color: '#e11d48' })
-        .setLngLat([workLocation.lng, workLocation.lat])
+    if (!ref.current) {
+      const marker = new maplibregl.Marker({ draggable: true, color })
+        .setLngLat([loc.lng, loc.lat])
         .addTo(map)
       marker.on('dragend', () => {
         const pos = marker.getLngLat()
-        onSetPinRef.current({ lng: pos.lng, lat: pos.lat })
+        onSetPinRef.current({ lng: pos.lng, lat: pos.lat }, which)
       })
-      markerRef.current = marker
+      ref.current = marker
     } else {
-      const cur = markerRef.current.getLngLat()
-      if (Math.abs(cur.lng - workLocation.lng) > 1e-9 || Math.abs(cur.lat - workLocation.lat) > 1e-9) {
-        markerRef.current.setLngLat([workLocation.lng, workLocation.lat])
+      const cur = ref.current.getLngLat()
+      if (Math.abs(cur.lng - loc.lng) > 1e-9 || Math.abs(cur.lat - loc.lat) > 1e-9) {
+        ref.current.setLngLat([loc.lng, loc.lat])
       }
     }
-  }, [workLocation])
+  }
+  useEffect(() => syncMarker(markerRef, workLocation, 'A', '#e11d48'), [workLocation])
+  useEffect(() => syncMarker(marker2Ref, workLocation2, 'B', '#2563eb'), [workLocation2])
 
   // Fly to a searched location.
   useEffect(() => {
@@ -417,13 +437,19 @@ export function MapView({
       map.flyTo({ center: [workLocation.lng, workLocation.lat], zoom: Math.max(map.getZoom(), 11) })
     }
   }, [workLocation])
+  useEffect(() => {
+    const map = mapRef.current
+    if (map && workLocation2?.label) {
+      map.flyTo({ center: [workLocation2.lng, workLocation2.lat], zoom: Math.max(map.getZoom(), 11) })
+    }
+  }, [workLocation2])
 
-  // Crosshair cursor everywhere while in pin mode.
+  // Crosshair cursor everywhere while placing a pin.
   useEffect(() => {
     const map = mapRef.current
     if (!map) return
-    map.getCanvas().style.cursor = pinMode ? 'crosshair' : ''
-  }, [pinMode])
+    map.getCanvas().style.cursor = pinTarget ? 'crosshair' : ''
+  }, [pinTarget])
 
   return <div ref={containerRef} className="map-container" />
 }

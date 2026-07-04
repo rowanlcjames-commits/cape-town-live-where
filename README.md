@@ -33,7 +33,10 @@ friendly banner telling you how to add the key.
 
 1. **Set your work location** — search an address (autocomplete is biased to Cape
    Town) or click "📍 Drop pin on map" and click anywhere. The pin is draggable;
-   clicking empty map (outside suburbs) also moves it.
+   clicking empty map (outside suburbs) also moves it. **Couples:** click
+   *"+ Add a second work location"* for a second (blue) pin — each suburb is then
+   scored by the longest of the two peak commutes (or the average, your choice),
+   and popups show the per-person breakdown.
 2. **Pick a peak scenario** — Morning inbound, Evening outbound, or Off-peak.
 3. **Slide your priority** between *Cheaper rent* and *Shorter commute*.
 4. Optionally set a **max rent** and/or **max commute** — suburbs that fail are
@@ -108,8 +111,9 @@ making real decisions.
 
 Boundary polygons are bundled in `src/data/suburbBoundaries.json`, sourced from
 OpenStreetMap (Overpass, `place=suburb|town` in greater Cape Town). Suburbs missing
-an OSM polygon automatically fall back to a ~2 km circle around their centroid.
-To refresh from OSM:
+from OSM use hand-drawn approximate shapes in `src/data/manualBoundaries.json`
+(edit them visually at geojson.io); anything missing from both falls back to a
+~2 km circle around the centroid. To refresh from OSM:
 
 ```bash
 npm run fetch-boundaries

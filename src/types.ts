@@ -42,15 +42,25 @@ export interface Suburb {
 /** Peak-traffic scenario selected by the user. */
 export type Scenario = 'am' | 'pm' | 'offpeak'
 
+/** How two work-location commutes fold into one number per suburb. */
+export type CommuteCombine = 'worst' | 'average'
+
 /** Which metric the choropleth is colouring by. */
 export type MapMetric = 'score' | 'time' | 'rent' | 'hobby' | 'wind' | 'safety' | 'parks'
 
 /** A suburb with everything computed for the current app state. */
 export interface SuburbComputed extends Suburb {
-  /** Free-flow ORS driving minutes from the work pin. null = not yet known. */
+  /** Free-flow ORS driving minutes from work pin 1. null = not yet known. */
   freeFlowMin: number | null
-  /** freeFlowMin × peakFactor for the current scenario. */
+  /**
+   * Combined peak minutes for the current scenario. With one work pin
+   * this is that pin's peak time; with two it's the worst/average of
+   * both (user's choice).
+   */
   peakMin: number | null
+  /** Peak minutes to work pin 1 / pin 2 individually (null = no data). */
+  peakMinA: number | null
+  peakMinB: number | null
   /** Congestion multiplier applied for the current scenario. */
   peakFactor: number
   /** 0–1, higher = cheaper. */
